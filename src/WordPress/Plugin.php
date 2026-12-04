@@ -20,17 +20,25 @@ use Taxmod\WordPress\Import\Documents;
  */
 final class Plugin
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.3.1';
+
+    /**
+     * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot drift.
+     * A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
+     */
+    public const MIN_MODELLER = '0.2.120';
 
     public static function boot(): void
     {
         add_action('plugins_loaded', static function (): void {
             load_plugin_textdomain('taxapimailreaders', false, dirname(plugin_basename(dirname(__DIR__, 2) . '/wp-tax-api-mailreaders.php')) . '/languages');
 
-            // The contract lives in the modeller; without it there is nothing to register with.
-            if (! class_exists(ShopMailParser::class)) {
+            // The contract lives in the modeller; without it there is nothing to register with. Asked by version as well, so the
+            // notice and the gate name the same number.
+            if (! class_exists(ShopMailParser::class) || ! class_exists(\Taxmod\WordPress\Plugin::class, false) || version_compare(\Taxmod\WordPress\Plugin::VERSION, self::MIN_MODELLER, '<')) {
                 add_action('admin_notices', static fn () => print '<div class="notice notice-warning"><p><strong>Taxmod Mail Readers:</strong> '
-                    . esc_html__('needs the Taxonomy Modeller 0.2.120 or later and Taxmod Mail 0.6.0 or later.', 'taxapimailreaders') . '</p></div>');
+                    /* translators: %s: the oldest Taxonomy Modeller version this module runs on */
+                    . esc_html(sprintf(__('needs the Taxonomy Modeller %s or later and Taxmod Mail 0.6.0 or later.', 'taxapimailreaders'), self::MIN_MODELLER)) . '</p></div>');
 
                 return;
             }
