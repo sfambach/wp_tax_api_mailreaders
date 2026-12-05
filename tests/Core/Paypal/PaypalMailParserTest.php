@@ -34,10 +34,21 @@ final class PaypalMailParserTest extends TestCase
         self::assertSame('mail', $order['source']);
     }
 
-    public function testAPaymentToAShopWithItsOwnModuleIsLeftToThatModule(): void
+    public function testAPaymentToAShopWithItsOwnModuleOnlySaysWhatWasPaid(): void
     {
-        self::assertSame('no_receipt', self::read('p2')['kind']);
-        self::assertSame('no_receipt', self::read('p4')['kind']);
+        $ali = self::read('p2');
+        $ebay = self::read('p4');
+
+        self::assertSame(['AliExpress', '2026102000000000000000000000001', 'paid', '49.22', 'EUR', false, []], [$ali['platform'], $ali['order_number'], $ali['kind'], $ali['total'], $ali['currency'], $ali['number_missing'], $ali['lines']]);
+        self::assertSame(['eBay', 'G00-0000000000000000004', 'paid', '29.84'], [$ebay['platform'], $ebay['order_number'], $ebay['kind'], $ebay['total']]);
+    }
+
+    public function testAPaymentWithoutOrderNumberIsFoundByShopDayAndAmount(): void
+    {
+        $jlc = self::read('p7');
+
+        self::assertSame(['JLCPCB', '7JL000000C0000007', 'paid', '2026-12-05', '300.95', 'EUR', true], [$jlc['platform'], $jlc['order_number'], $jlc['kind'], $jlc['order_date'], $jlc['total'], $jlc['currency'], $jlc['number_missing']]);
+        self::assertSame('7JL000000C0000007', $jlc['external_id']);
     }
 
     public function testTheSameReceiptIsAnOrderWhenNoModuleReadsTheShop(): void

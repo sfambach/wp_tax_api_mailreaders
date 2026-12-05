@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Taxmod Mail Readers
  * Description:       Reads the mails of AliExpress, Conrad, Reichelt, LCSC, Hermes and PayPal from the mailbox of Taxmod Mail and hands them to the inbox of the Taxonomy Modeller.
- * Version:           0.3.1
+ * Version:           0.3.2
  * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Stefan Fambach (SteFam), Claude (Anthropic AI)
