@@ -14,14 +14,15 @@ use Taxmod\Core\Import\ProposalKind;
  * PayPal: the buyer's receipts — «Beleg für Ihre Zahlung an …», «Sie haben eine Zahlung autorisiert», «<merchant>:
  * <amount> € EUR» — become an order of the platform «PayPal», numbered by the transaction code, with the merchant,
  * items, shipping and total; a refund becomes «refunded». A payment to a shop that has a module of its own (eBay,
- * AliExpress …) is that module's order and is discarded here, as are mails without a payment of his.
+ * AliExpress, JLCPCB …) is that module's order: it becomes only «paid», the amount really taken, for that order. Mails
+ * without a payment of his are discarded.
  *
  * ```mermaid
  * flowchart LR
  *   M["PayPal mail"] --> C{"transaction code?"}
  *   C -->|no| D["no receipt → discarded"]
  *   C -->|yes| S{"merchant has its own module?"}
- *   S -->|yes| D
+ *   S -->|yes| P["paid → rate of that shop's order"]
  *   S -->|no| O["order «PayPal» · refunded"]
  * ```
  *
@@ -41,7 +42,7 @@ final class PaypalMailParser extends ShopMailParser
      */
     public function __construct(string $version, private readonly Closure $otherShops)
     {
-        parent::__construct('paypal', self::PLATFORM, [ProposalKind::Ordered, ProposalKind::Refunded], [], $version);
+        parent::__construct('paypal', self::PLATFORM, [ProposalKind::Ordered, ProposalKind::Refunded, ProposalKind::Paid], [], $version);
     }
 
     public function recognises(MailMessage $mail): bool
@@ -61,11 +62,21 @@ final class PaypalMailParser extends ShopMailParser
 
         $merchant = self::merchant($lines, $mail->subject);
 
-        if ($merchant !== null && $this->hasOwnModule($merchant)) {
-            return new OrderProposal(self::PLATFORM, $code[1], ProposalKind::NoReceipt, counterparty: $merchant);
+        [$total, $currency] = Text::money(Text::after($lines, 'Gesamtbetrag') ?? Text::after($lines, 'Gesamtbetrag des Einkaufs'))
+            + [null, null];
+
+        if ($total === null) {
+            [$total, $currency] = self::paidSum($text);
         }
 
-        [$total, $currency] = Text::money(Text::after($lines, 'Gesamtbetrag') ?? Text::after($lines, 'Gesamtbetrag des Einkaufs'));
+        $shop = $merchant === null ? null : $this->ownShop($merchant);
+
+        if ($shop !== null) {
+            return $kind === ProposalKind::Ordered && $total !== null
+                ? $this->payment($shop, $merchant, $code[1], $lines, $mail, $total, $currency)
+                : new OrderProposal(self::PLATFORM, $code[1], ProposalKind::NoReceipt, counterparty: $merchant);
+        }
+
         [$shipping] = Text::money(Text::after($lines, 'Versand') ?? Text::after($lines, 'Versand und Verpackung'));
 
         return new OrderProposal(
@@ -109,7 +120,8 @@ final class PaypalMailParser extends ShopMailParser
         return $name === null || trim($name) === '' ? null : trim($name);
     }
 
-    private function hasOwnModule(string $merchant): bool
+    /** The name of the shop another module reads, when the merchant is that shop. */
+    private function ownShop(string $merchant): ?string
     {
         $squeezed = self::squeeze($merchant);
 
@@ -117,11 +129,47 @@ final class PaypalMailParser extends ShopMailParser
             $key = self::squeeze($shop);
 
             if ($key !== '' && $key !== self::squeeze(self::PLATFORM) && str_contains($squeezed, $key)) {
-                return true;
+                return $shop;
             }
         }
 
-        return false;
+        return null;
+    }
+
+    /**
+     * ⚠️ *A payment to a shop another module reads never becomes an order of its own: it tells the inbox what was really paid,
+     * so the order that module brings gets the rate of that payment (JLC names dollars, PayPal the euro taken). Stefan,
+     * 2026-12-05: «soll ja nicht die bestellung damit anlegen aber vielleicht aktualisieren». The order number, where the
+     * receipt names one, finds the order; without one the inbox looks by shop, day and amount (Modeller D-PAYPAL).*
+     *
+     * @param list<string> $lines
+     */
+    private function payment(string $shop, string $merchant, string $code, array $lines, MailMessage $mail, float $total, ?string $currency): OrderProposal
+    {
+        $number = trim((string) Text::after($lines, 'Bestellnummer'));
+
+        return new OrderProposal(
+            $shop,
+            $number !== '' ? $number : $code,
+            ProposalKind::Paid,
+            self::date(Text::after($lines, 'Transaktionsdatum')) ?? $mail->date?->format('Y-m-d'),
+            $currency ?? 'EUR',
+            total: Text::decimal($total),
+            counterparty: $merchant,
+            source: 'mail',
+            externalId: $code,
+            numberMissing: $number === '',
+        );
+    }
+
+    /** @return array{0: ?string, 1: ?string} «Sie haben 300,95 € EUR an JLCPCB gezahlt» — a receipt without «Gesamtbetrag» */
+    private static function paidSum(string $text): array
+    {
+        if (preg_match('/Sie haben ([\d.,]+\s*€?\s*[A-Z]{3}) an .+ gezahlt/u', $text, $match) !== 1) {
+            return [null, null];
+        }
+
+        return Text::money($match[1]) + [null, null];
     }
 
     private static function squeeze(string $name): string
