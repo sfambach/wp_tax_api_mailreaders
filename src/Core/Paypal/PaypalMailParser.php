@@ -140,7 +140,7 @@ final class PaypalMailParser extends ShopMailParser
      * ⚠️ *A payment to a shop another module reads never becomes an order of its own: it tells the inbox what was really paid,
      * so the order that module brings gets the rate of that payment (JLC names dollars, PayPal the euro taken). Stefan,
      * 2026-12-05: «soll ja nicht die bestellung damit anlegen aber vielleicht aktualisieren». The order number, where the
-     * receipt names one, finds the order; without one the inbox looks by shop, day and amount (Modeller D-PAYPAL).*
+     * receipt names one, finds the order; without one the inbox looks by shop, day and amount (Modeller D-1717).*
      *
      * @param list<string> $lines
      */

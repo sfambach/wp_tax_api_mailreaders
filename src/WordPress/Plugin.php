@@ -20,13 +20,13 @@ use Taxmod\WordPress\Import\Documents;
  */
 final class Plugin
 {
-    public const VERSION = '0.3.1';
+    public const VERSION = '0.3.2';
 
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot drift.
      * A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
      */
-    public const MIN_MODELLER = '0.2.120';
+    public const MIN_MODELLER = '0.2.346';
 
     public static function boot(): void
     {
