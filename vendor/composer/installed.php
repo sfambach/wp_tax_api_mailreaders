@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'name' => 'sfambach/wp-tax-api-mailreaders',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => 'a02d123f3d14aae7a650540a0152139e961d36d5',
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        'sfambach/wp-tax-api-mailreaders' => array(
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => 'a02d123f3d14aae7a650540a0152139e961d36d5',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'smalot/pdfparser' => array(
+            'pretty_version' => 'v2.14.0',
+            'version' => '2.14.0.0',
+            'reference' => '7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../smalot/pdfparser',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'symfony/polyfill-mbstring' => array(
+            'pretty_version' => 'v1.44.1',
+            'version' => '1.44.1.0',
+            'reference' => '405fab322b57b5de45db8af1b1ef00d2190c8637',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../symfony/polyfill-mbstring',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);
