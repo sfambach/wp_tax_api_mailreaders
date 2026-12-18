@@ -6,6 +6,7 @@ use TaxApiMailReaders\Core\AliExpress\AliExpressMailParser;
 use TaxApiMailReaders\Core\Conrad\ConradMailParser;
 use TaxApiMailReaders\Core\Hermes\HermesNoticeMailParser;
 use TaxApiMailReaders\Core\Lcsc\LcscMailParser;
+use TaxApiMailReaders\Core\Notebooksbilliger\NotebooksbilligerMailParser;
 use TaxApiMailReaders\Core\Paypal\PaypalMailParser;
 use TaxApiMailReaders\Core\Reichelt\ReicheltMailParser;
 use Taxmod\Core\Import\Mail\OrderMailParser;
@@ -20,7 +21,7 @@ use Taxmod\WordPress\Import\Documents;
  */
 final class Plugin
 {
-    public const VERSION = '0.3.2';
+    public const VERSION = '0.3.3';
 
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot drift.
@@ -76,6 +77,7 @@ final class Plugin
             'conrad'     => ['title' => 'Conrad', 'reader' => new ConradMailParser(self::VERSION, class_exists(Documents::class) ? Documents::put(...) : null), 'guide' => self::conradGuide(...)],
             'reichelt'   => ['title' => 'Reichelt', 'reader' => new ReicheltMailParser(self::VERSION), 'guide' => self::reicheltGuide(...)],
             'lcsc'       => ['title' => 'LCSC', 'reader' => new LcscMailParser(self::VERSION), 'guide' => self::lcscGuide(...)],
+            'notebooksbilliger' => ['title' => 'notebooksbilliger', 'reader' => new NotebooksbilligerMailParser(self::VERSION), 'guide' => self::notebooksbilligerGuide(...)],
             'hermes'     => ['title' => 'Hermes', 'reader' => new HermesNoticeMailParser(self::VERSION), 'guide' => self::hermesGuide(...)],
             'paypal'     => ['title' => 'PayPal', 'reader' => new PaypalMailParser(self::VERSION, self::shopsBesidesPaypal(...)), 'guide' => self::paypalGuide(...)],
         ];
@@ -126,6 +128,13 @@ final class Plugin
         return '<ol><li>' . esc_html__('Let LCSC send its order mails to the mailbox of Taxmod Mail (or forward them there).', 'taxapimailreaders') . '</li><li>'
             . esc_html__('Keep this module active: Taxmod Mail hands every LCSC mail to it, and the proposals appear in the Inbox.', 'taxapimailreaders') . '</li></ol><p>'
             . esc_html__('The order comes in with the shipping mail: its items are read from the attached packing list. LCSC mails carry no prices.', 'taxapimailreaders') . '</p>';
+    }
+
+    public static function notebooksbilligerGuide(): string
+    {
+        return '<ol><li>' . esc_html__('Let notebooksbilliger.de send its order mails to the mailbox of Taxmod Mail (or forward them there).', 'taxapimailreaders') . '</li><li>'
+            . esc_html__('Keep this module active: the order confirmation brings the order with its items (from the attached PDF), the shipping and delivery mails its status.', 'taxapimailreaders') . '</li></ol><p>'
+            . esc_html__('Every order is taken in; whether it is private is decided afterwards.', 'taxapimailreaders') . '</p>';
     }
 
     public static function hermesGuide(): string
