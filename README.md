@@ -3,7 +3,7 @@
 Mail readers for the [Taxonomy Modeller](https://github.com/sfambach/wp-taxonomy-modeler) (WordPress plugin), in one module.
 
 **Status 0.3.1 (needs modeller 0.2.120 and [Taxmod Mail](https://github.com/sfambach/wp_tax_mail) 0.6.0 or later):
-reads the mails of AliExpress, Conrad, Reichelt, LCSC, Hermes and PayPal from the mailbox of Taxmod Mail and hands
+reads the mails of AliExpress, Conrad, Reichelt, LCSC, notebooksbilliger.de, Hermes and PayPal from the mailbox of Taxmod Mail and hands
 them to the modeller's inbox.** Each reader keeps its own tab under *Taxonomy Modeller → Configuration*, with the same
 key as before.
 
@@ -21,6 +21,7 @@ two readers of one shop registered the same mails twice
 | Conrad | order mails and invoices | the invoice PDF goes to the modeller's encrypted document store |
 | Reichelt | order mails | Reichelt has no API |
 | LCSC | order confirmation and shipping mails | the items come from the packing list PDF of the shipping mail; no prices |
+| notebooksbilliger.de | order confirmation, shipping and delivery mails | items and total from the PDF attached to the confirmation; the first mail and the invoice name only «NBB-…» and are left out |
 | Hermes | parcel notices | goes to the order with the same tracking number, never creates one |
 | PayPal | payment receipts | a payment to a shop with a reader of its own is left to that reader |
 

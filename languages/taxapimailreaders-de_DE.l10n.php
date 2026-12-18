@@ -25,4 +25,7 @@ return ['domain' => 'taxapimailreaders', 'language' => 'de_DE', 'messages' => [
     'The mails name no tracking number and no shipping cost. The order history from before the mails is uploaded in the Mail module for now.' => 'Die Mails nennen keine Sendungsnummer und keine Versandkosten. Die Bestellhistorie von vor den Mails wird vorerst im Mail-Modul hochgeladen.',
     'An invoice becomes a record «Rechnung» linked to its order: number, date, amount, paid or open, and the PDF, which is kept encrypted.' => 'Eine Rechnung wird ein Datensatz «Rechnung» an ihrer Bestellung: Nummer, Datum, Betrag, bezahlt oder offen, und das PDF, verschlüsselt abgelegt.',
     'Reichelt has no API; mails are the only way.' => 'Reichelt hat keine API; die Mails sind der einzige Weg.',
+    'Let notebooksbilliger.de send its order mails to the mailbox of Taxmod Mail (or forward them there).' => 'notebooksbilliger.de die Bestellmails an das Postfach von Taxmod Mail schicken lassen (oder dorthin weiterleiten).',
+    'Keep this module active: the order confirmation brings the order with its items (from the attached PDF), the shipping and delivery mails its status.' => 'Dieses Modul aktiv lassen: Die Auftragsbestätigung bringt die Bestellung mit ihren Positionen (aus der angehängten PDF), die Versand- und Zustellmails ihren Status.',
+    'Every order is taken in; whether it is private is decided afterwards.' => 'Jede Bestellung wird aufgenommen; ob sie privat ist, wird danach entschieden.',
 ]];
