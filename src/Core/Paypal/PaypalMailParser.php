@@ -62,8 +62,8 @@ final class PaypalMailParser extends ShopMailParser
 
         $merchant = self::merchant($lines, $mail->subject);
 
-        [$total, $currency] = Text::money(Text::after($lines, 'Gesamtbetrag') ?? Text::after($lines, 'Gesamtbetrag des Einkaufs'))
-            + [null, null];
+        [$total, $currency] = Text::money(Text::after($lines, 'Gesamtbetrag') ?? Text::after($lines, 'Gesamtbetrag des Einkaufs')
+            ?? Text::after($lines, 'Gesamtbetrag dieser Transaktion:')) + [null, null];
 
         if ($total === null) {
             [$total, $currency] = self::paidSum($text);
@@ -83,7 +83,7 @@ final class PaypalMailParser extends ShopMailParser
             self::PLATFORM,
             $code[1],
             $kind,
-            self::date(Text::after($lines, 'Transaktionsdatum')) ?? $mail->date?->format('Y-m-d'),
+            self::paidOn($lines) ?? $mail->date?->format('Y-m-d'),
             $currency ?? 'EUR',
             $kind === ProposalKind::Ordered ? self::items($lines)->lines() : [],
             $shipping === null || $shipping == 0.0 ? null : Text::decimal($shipping),
@@ -152,7 +152,7 @@ final class PaypalMailParser extends ShopMailParser
             $shop,
             $number !== '' ? $number : $code,
             ProposalKind::Paid,
-            self::date(Text::after($lines, 'Transaktionsdatum')) ?? $mail->date?->format('Y-m-d'),
+            self::paidOn($lines) ?? $mail->date?->format('Y-m-d'),
             $currency ?? 'EUR',
             total: Text::decimal($total),
             counterparty: $merchant,
@@ -177,6 +177,17 @@ final class PaypalMailParser extends ShopMailParser
         return preg_replace('/[^a-z0-9]/', '', mb_strtolower($name)) ?? '';
     }
 
+    /**
+     * The day of the payment: «Transaktionsdatum» or, in the receipt since 2026-12 (template RT000403), «Date» — the mail's
+     * own date is PayPal's Pacific time and can be the day before.
+     *
+     * @param list<string> $lines
+     */
+    private static function paidOn(array $lines): ?string
+    {
+        return self::date(Text::after($lines, 'Transaktionsdatum') ?? Text::after($lines, 'Date') ?? Text::after($lines, 'Datum'));
+    }
+
     /** «20.10.2026» (receipt) or «19. Oktober 2026» (authorisation). */
     private static function date(?string $text): ?string
     {
@@ -195,13 +206,31 @@ final class PaypalMailParser extends ShopMailParser
 
     /**
      * Items stand before «Zwischensumme»: title, «Menge: n», maybe «Produkt-ID: …», unit price (receipt); or title,
-     * «Artikelnummer: … | price» (authorisation).
+     * «Artikelnummer: … | price» (authorisation); or, in the receipt since 2026-12, a table under «Beschreibung Einzelpreis
+     * Menge Betrag» with four lines per item: title, unit price, quantity, amount. Without its items the receipt started
+     * no order and waited in the inbox (2026-12-21).
      *
      * @param list<string> $lines
      */
     private static function items(array $lines): LineCollector
     {
         $items = new LineCollector();
+        $table = array_search('Beschreibung Einzelpreis Menge Betrag', $lines, true);
+
+        if ($table !== false) {
+            for ($k = $table + 1; isset($lines[$k + 3]); $k += 4) {
+                [$price] = Text::money($lines[$k + 1]) + [null];
+
+                if ($price === null || preg_match('/^\d+(?:[.,]\d+)?$/', $lines[$k + 2]) !== 1 || Text::money($lines[$k + 3])[0] === null) {
+                    break;
+                }
+
+                $items->add($lines[$k], (float) str_replace(',', '.', $lines[$k + 2]), $price, null);
+            }
+
+            return $items;
+        }
+
         $end = array_search('Zwischensumme', $lines, true);
         $end = $end === false ? count($lines) : $end;
 

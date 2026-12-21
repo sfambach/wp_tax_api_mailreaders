@@ -1,0 +1,34 @@
+From: "service@paypal.de" <service@paypal.de>
+To: Max Mustermann <buyer@example.org>
+Subject: =?UTF-8?Q?Beleg_f=C3=BCr_Ihre_PayPal-Zahlung?=
+Date: Fri, 18 Dec 2026 15:53:56 -0800
+Message-ID: <p8@example.paypal.de>
+MIME-Version: 1.0
+Content-Type: text/html; charset="UTF-8"
+X-Email-Type-Id: RT000403
+
+<html dir="ltr" lang="de"><body><h4 id="preHeader" style="display:none">Max Mustermann, danke, dass Sie mit PayPal zahlen.</h4>
+<table><tr><td><span>Max Mustermann, hier ist Ihr Beleg.</span></td></tr></table>
+<p><span>Vielen Dank, dass Sie mit PayPal zahlen</span></p>
+<p><span><a href="https://www.paypal.com/">Loggen Sie sich in Ihr PayPal-Konto ein</a>, um die Zahlungsdetails anzuzeigen.</span></p>
+<p><strong>Zahlung von</strong><br /><span><span>Max Mustermann</span></span><br /><span><span>buyer@example.org</span></span></p>
+<table id="cartDetails"><tbody><tr><td><span><strong>Zahlung an</strong><br/><span>Akku Lieferkette Co., Ltd</span><br /><span>seller@example.com</span></span></td>
+<td><span><strong>Mitteilung an Zahlungsempfänger</strong><br/><span>Sie haben keine Nachricht eingegeben.</span><br /></span></td></tr>
+<tr><td><span><strong>Transaktionscode</strong><br/><span>8PP000000C0000008</span><br /></span></td>
+<td><span><strong>Date</strong><br/><span>19. Dezember 2026</span><br /></span></td></tr>
+<tr><td><span><strong>Zahlungsstatus</strong><br/><span>Abgeschlossen</span><br /></span></td></tr>
+<tr><td><span><strong></strong><br/><table><tbody><tr><td><p><span></span></p></td></tr></tbody></table><br /></span></td></tr></tbody></table>
+<table id="cartDetails"><tbody><tr><th><span>Beschreibung</span></th><th><span>Einzelpreis</span></th><th><span>Menge</span></th><th><span>Betrag</span></th></tr>
+<tr><td><span><span>2 Stück 606090 3,7 V 5500 mAh Lithium-Polymer-Akku mit Lademodul</span></span></td><td><span>13,99&nbsp;€&nbsp;EUR</span></td><td><span>2</span></td><td><span>27,98&nbsp;€&nbsp;EUR</span></td></tr>
+<tr><td><span><span>USB-C Ladekabel 1 m</span></span></td><td><span>1,50&nbsp;€&nbsp;EUR</span></td><td><span>1</span></td><td><span>1,50&nbsp;€&nbsp;EUR</span></td></tr></tbody></table>
+<table id="cartDetails"><tbody><tr><td><span>Versand und Verpackung</span></td><td><span>4,90&nbsp;€&nbsp;EUR</span></td></tr>
+<tr><td><span>Umsatzsteuer</span></td><td><span>0,00&nbsp;€&nbsp;EUR</span></td></tr>
+<tr><td><span><b>Rabatt</b></span></td><td><span>-0,00&nbsp;€&nbsp;EUR</span></td></tr>
+<tr><td><span><strong>Summe</strong></span></td><td><span>34,38&nbsp;€&nbsp;EUR</span></td></tr>
+<tr><td><span><strong>Zahlung</strong></span></td><td><span>34,38&nbsp;€&nbsp;EUR</span></td></tr></tbody></table>
+<p><span>Zusammenfassung der Transaktion</span></p>
+<table id="cartDetails"><tbody><tr><td><span><strong>Gesamtbetrag dieser Transaktion:</strong></span></td><td><span><b>34,38&nbsp;€&nbsp;EUR</b></span><br /></td></tr></tbody></table>
+<table id="cartDetails"><tbody><tr><td><span><span><strong>Zahlungsquelle:</strong></span></span></td><td><span>Bank x-0000</span></td></tr></tbody></table>
+<table id="cartDetails"><tbody><tr><td><span><strong>Zahlung an Empfänger</strong></span></td><td><span>34,38&nbsp;€&nbsp;EUR</span></td></tr>
+<tr><td><span><strong>Sie zahlen</strong></span></td><td><span>34,38&nbsp;€&nbsp;EUR</span></td></tr></tbody></table>
+<p>PayPal RT000403:de_DE(de-DE):1.1.1</p></body></html>

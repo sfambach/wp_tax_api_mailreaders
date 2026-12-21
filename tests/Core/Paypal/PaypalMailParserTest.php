@@ -34,6 +34,18 @@ final class PaypalMailParserTest extends TestCase
         self::assertSame('mail', $order['source']);
     }
 
+    public function testTheReceiptWithItsItemsInATableBecomesAnOrder(): void
+    {
+        // Laid out like the real receipt of 2026-12-18 (template RT000403), which started no order: no items, no total.
+        $order = self::read('p8');
+
+        self::assertSame(['PayPal', '8PP000000C0000008', 'ordered', '2026-12-19'], [$order['platform'], $order['order_number'], $order['kind'], $order['order_date']]);
+        self::assertSame(['Akku Lieferkette Co., Ltd', '34.38', '4.9', 'EUR'], [$order['counterparty'], $order['total'], $order['shipping_cost'], $order['currency']]);
+        self::assertSame(['2 Stück 606090 3,7 V 5500 mAh Lithium-Polymer-Akku mit Lademodul', 'USB-C Ladekabel 1 m'], array_column($order['lines'], 'title'));
+        self::assertSame([2.0, 1.0], array_column($order['lines'], 'quantity'));
+        self::assertSame(['13.99', '1.5'], array_column($order['lines'], 'unit_price'));
+    }
+
     public function testAPaymentToAShopWithItsOwnModuleOnlySaysWhatWasPaid(): void
     {
         $ali = self::read('p2');
