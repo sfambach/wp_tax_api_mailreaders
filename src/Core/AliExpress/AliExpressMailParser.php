@@ -11,7 +11,7 @@ use Taxmod\Core\Import\ProposalKind;
 
 /**
  * AliExpress: mails about one order number — «Bestellauftrag bestätigt» / «auf Bestätigung wird gewartet» (title, quantity, unit price,
- * order sum), «versandt» and «zugestellt» (status, tracking number if the mail names one); «Packstück <nr>: beim Zoll» /
+ * order sum), «versandt» and «zugestellt» (status, tracking number if the mail names one, no items: they are the parcel's); «Packstück <nr>: beim Zoll» /
  * «mit lokalem Kurier» name only the parcel number and are read as «versandt» without an order number (D-1017).
  * Moved here from Taxmod Mail (D-1006). Port of legacy/kaeufe-import/kaeufe_import/shops/aliexpress.py.
  *
@@ -53,7 +53,6 @@ final class AliExpressMailParser extends ShopMailParser
 
         $total = Text::after($lines, 'Bestellsumme');
         $sum = $total === null ? null : Text::money($total)[0];
-        $items = self::items($lines, $sum, self::pictures($mail->html));
         // «Bestellauftrag bestätigt» is the order confirmation; «auf Bestätigung wird gewartet» only says it is on its way.
         // English since 2026-10: «Order 3077…: collected by the carrier».
         $delivered = str_contains($subject, 'delivered') && ! str_contains($subject, 'out for delivery');
@@ -67,6 +66,13 @@ final class AliExpressMailParser extends ShopMailParser
         // A status mail is dated by when it was sent, not when the order was placed; giving that date as the order date
         // made every shipping notice propose a wrong change.
         $orderDate = $kind === ProposalKind::Ordered || $kind === ProposalKind::Other ? $mail->date?->format('Y-m-d') : null;
+        // ⚠️ *A shipping or delivery mail lists the parcel, not the order: «items from one or more orders may ship together».
+        // Read as the order's items, one parcel of a checkout of four orders gave one order the other orders' items and
+        // folded its two variants into one line (2026-12-22, D-1813). Its items come from the confirmation or from the
+        // order itself (AliExpress API).*
+        $items = $kind === ProposalKind::Shipped || $kind === ProposalKind::Delivered
+            ? new LineCollector()
+            : self::items($lines, $sum, self::pictures($mail->html));
         $tracking = preg_match('/(?:Sendungsnummer|Tracking-?Nummer|Tracking number)\s*:?\s*([A-Z0-9]{8,})/i', $mail->text, $found) === 1
             ? [$found[1]] : [];
 
@@ -84,7 +90,8 @@ final class AliExpressMailParser extends ShopMailParser
         $delivered = str_contains($subject, 'zugestellt') || (str_contains($subject, 'delivered') && ! str_contains($subject, 'out for delivery'));
         $kind = $delivered ? ProposalKind::Delivered : ProposalKind::Shipped;
 
-        return new OrderProposal($this->shopName(), 'packstueck:' . $number, $kind, null, 'EUR', self::items($mail->lines(), null, self::pictures($mail->html))->lines(),
+        // The parcel's items are not one order's either (see parse()); the order is found by the tracking number alone.
+        return new OrderProposal($this->shopName(), 'packstueck:' . $number, $kind, null, 'EUR', [],
             shippedDate: $kind === ProposalKind::Shipped ? $mail->date?->format('Y-m-d') : null, trackingNumbers: [$number], numberMissing: true);
     }
 
