@@ -67,9 +67,9 @@ final class AliExpressMailParser extends ShopMailParser
         // made every shipping notice propose a wrong change.
         $orderDate = $kind === ProposalKind::Ordered || $kind === ProposalKind::Other ? $mail->date?->format('Y-m-d') : null;
         // ⚠️ *A shipping or delivery mail lists the parcel, not the order: «items from one or more orders may ship together».
-        // Read as the order's items, one parcel of four orders of a checkout gave order 3078635632387970 the three other
-        // orders' items and folded its two variants into one line (2026-12-22). Its items come from the confirmation or
-        // from the order itself (AliExpress API).*
+        // Read as the order's items, one parcel of a checkout of four orders gave one order the other orders' items and
+        // folded its two variants into one line (2026-12-22, D-1813). Its items come from the confirmation or from the
+        // order itself (AliExpress API).*
         $items = $kind === ProposalKind::Shipped || $kind === ProposalKind::Delivered
             ? new LineCollector()
             : self::items($lines, $sum, self::pictures($mail->html));

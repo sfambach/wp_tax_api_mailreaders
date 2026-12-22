@@ -104,7 +104,7 @@ final class AliExpressMailParserTest extends TestCase
         self::assertSame(['8123456789012345678', 'shipped'], [$order['order_number'], $order['kind']]);
     }
 
-    /** 2026-12-22: one parcel of a checkout of four orders gave order …387970 the other orders' items and one variant less. */
+    /** 2026-12-22 (D-1813): one parcel of a checkout of four orders gave one order the other orders' items and one variant less. */
     public function testAParcelOfSeveralOrdersGivesNoneOfThemItsItems(): void
     {
         $order = self::read('a11');
