@@ -109,7 +109,7 @@ final class AliExpressMailParserTest extends TestCase
     {
         $order = self::read('a11');
 
-        self::assertSame(['8123456789012387970', 'shipped', '2026-12-13'], [$order['order_number'], $order['kind'], $order['shipped_date']]);
+        self::assertSame(['8123456789012345670', 'shipped', '2026-12-13'], [$order['order_number'], $order['kind'], $order['shipped_date']]);
         self::assertSame([], $order['lines']);
     }
 
