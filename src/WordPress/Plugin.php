@@ -21,7 +21,7 @@ use Taxmod\WordPress\Import\Documents;
  */
 final class Plugin
 {
-    public const VERSION = '0.3.5';
+    public const VERSION = '0.3.6';
 
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot drift.
