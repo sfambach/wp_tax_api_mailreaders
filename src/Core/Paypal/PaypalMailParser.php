@@ -9,6 +9,7 @@ use Taxmod\Core\Import\Mail\ShopMailParser;
 use Taxmod\Core\Import\Mail\Text;
 use Taxmod\Core\Import\OrderProposal;
 use Taxmod\Core\Import\ProposalKind;
+use Taxmod\Core\Renderer\DecimalText;
 
 /**
  * PayPal: the buyer's receipts — «Beleg für Ihre Zahlung an …», «Sie haben eine Zahlung autorisiert», «<merchant>:
@@ -220,12 +221,13 @@ final class PaypalMailParser extends ShopMailParser
         if ($table !== false) {
             for ($k = $table + 1; isset($lines[$k + 3]); $k += 4) {
                 [$price] = Text::money($lines[$k + 1]) + [null];
+                $count = DecimalText::typed($lines[$k + 2]);
 
-                if ($price === null || preg_match('/^\d+(?:[.,]\d+)?$/', $lines[$k + 2]) !== 1 || Text::money($lines[$k + 3])[0] === null) {
+                if ($price === null || $count === null || Text::money($lines[$k + 3])[0] === null) {
                     break;
                 }
 
-                $items->add($lines[$k], (float) str_replace(',', '.', $lines[$k + 2]), $price, null);
+                $items->add($lines[$k], (float) $count, $price, null);
             }
 
             return $items;
