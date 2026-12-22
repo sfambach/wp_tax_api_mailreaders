@@ -49,7 +49,7 @@ final class AliExpressMailParserTest extends TestCase
         $order = self::read('a3');
 
         self::assertSame(['shipped', true, ['00340400000000000001']], [$order['kind'], $order['number_missing'], $order['tracking']]);
-        self::assertSame(['(5-20 Stück) AT32F415RCT7 LQFP-64(10...'], array_column($order['lines'], 'title'));
+        self::assertSame([], $order['lines'], 'a parcel lists its items, not one order\'s');
     }
 
     public function testATitleCutShortKeepsItsPlaceBeforeTheVariant(): void
@@ -57,7 +57,7 @@ final class AliExpressMailParserTest extends TestCase
         $order = self::read('a4');
 
         self::assertSame(['3000000000000001', 'shipped', '50.57'], [$order['order_number'], $order['kind'], $order['total']]);
-        self::assertSame(['1-10pcs D1 MINI ESP32 WiFi+Bl...'], array_column($order['lines'], 'title'));
+        self::assertSame([], $order['lines'], 'a shipping mail lists the parcel, not the order');
     }
 
     public function testAReviewRequestIsNoOrderMail(): void
@@ -70,7 +70,7 @@ final class AliExpressMailParserTest extends TestCase
         $parcel = self::read('a6');
 
         self::assertSame(['shipped', true, ['00340400000000000002'], '2026-10-25'], [$parcel['kind'], $parcel['number_missing'], $parcel['tracking'], $parcel['shipped_date']]);
-        self::assertSame(['ESP8266 ESP32 Development Board Test...', 'ESP-32S ESP-WROOM-32 ESP-WROOM-32D ...'], array_column($parcel['lines'], 'title'));
+        self::assertSame([], $parcel['lines']);
     }
 
     public function testAnOrderOfOneItemPricesItThroughTheOrderSum(): void
@@ -102,6 +102,15 @@ final class AliExpressMailParserTest extends TestCase
         $order = self::read('a9');
 
         self::assertSame(['8123456789012345678', 'shipped'], [$order['order_number'], $order['kind']]);
+    }
+
+    /** 2026-12-22: one parcel of a checkout of four orders gave order …387970 the other orders' items and one variant less. */
+    public function testAParcelOfSeveralOrdersGivesNoneOfThemItsItems(): void
+    {
+        $order = self::read('a11');
+
+        self::assertSame(['8123456789012387970', 'shipped', '2026-12-13'], [$order['order_number'], $order['kind'], $order['shipped_date']]);
+        self::assertSame([], $order['lines']);
     }
 
     public function testTheShippersOwnParcelNumberCounts(): void
