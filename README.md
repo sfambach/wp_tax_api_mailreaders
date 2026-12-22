@@ -19,7 +19,7 @@ two readers of one shop registered the same mails twice
 |---|---|---|
 | AliExpress | order and shipping mails | a shipping mail carries no order date |
 | Conrad | order mails and invoices | the invoice PDF goes to the modeller's encrypted document store |
-| Reichelt | order mails | Reichelt has no API |
+| Reichelt | order mails | Reichelt has no API; a mail that names several order numbers and none in its subject is left unread rather than filed under a guessed one |
 | LCSC | order confirmation and shipping mails | the items come from the packing list PDF of the shipping mail; no prices |
 | notebooksbilliger.de | order confirmation, shipping and delivery mails | items and total from the PDF attached to the confirmation; the first mail and the invoice name only «NBB-…» and are left out |
 | Hermes | parcel notices | goes to the order with the same tracking number, never creates one |

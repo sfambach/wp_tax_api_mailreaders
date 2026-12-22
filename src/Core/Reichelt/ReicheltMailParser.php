@@ -4,6 +4,7 @@ namespace TaxApiMailReaders\Core\Reichelt;
 
 use Taxmod\Core\Import\Mail\MailMessage;
 use Taxmod\Core\Import\Mail\LineCollector;
+use Taxmod\Core\Import\Mail\ParserException;
 use Taxmod\Core\Import\Mail\ShopMailParser;
 use Taxmod\Core\Import\Mail\Text;
 use Taxmod\Core\Import\OrderProposal;
@@ -36,15 +37,15 @@ final class ReicheltMailParser extends ShopMailParser
         $lines = $mail->lines();
         $text = implode("\n", $lines);
 
-        if (preg_match(self::NUMBER, $mail->subject . "\n" . $text, $match) !== 1) {
+        $number = self::orderNumber($mail->subject, $text);
+
+        if ($number === null) {
             if (preg_match('/Auftrag:?\s*(\d{7})/', $mail->subject, $order) === 1) {
                 return new OrderProposal($this->shopName(), 'Auftrag ' . $order[1], ProposalKind::Other, counterparty: self::MERCHANT);
             }
 
             return new OrderProposal($this->shopName(), '', ProposalKind::NoReceipt);
         }
-
-        $number = 'I-' . current(array_filter(array_slice($match, 1), static fn (string $group): bool => $group !== ''));
 
         if (str_contains($mail->fromAddress, 'versandinfo')) {
             $tracking = preg_match('/Sendungsnummer lautet (\w+)/', $text, $found) === 1 ? [$found[1]] : [];
@@ -116,6 +117,50 @@ final class ReicheltMailParser extends ShopMailParser
 
         return new OrderProposal($this->shopName(), $number, ProposalKind::Ordered, $ordered, 'EUR', $items->lines(),
             Text::decimal($shipping), Text::decimal($total), self::MERCHANT);
+    }
+
+    /**
+     * ⚠️ *The order is found again by its number alone (D-953), so one order must get the same number from every mail. The
+     * number in the subject wins; without one, the text must name exactly one — before, the first one in the text won, and a
+     * mail that also named another order's number filed this order a second time (Reichelt I-912693 beside I-915448,
+     * Stefan 2026-12-22). A mail that names several lands with the unreadable mails instead of a guessed order.*
+     *
+     * @return string|null «I-123456», null when the mail names none
+     */
+    private static function orderNumber(string $subject, string $text): ?string
+    {
+        $subjectNumbers = self::numbers($subject);
+
+        if ($subjectNumbers !== []) {
+            return 'I-' . $subjectNumbers[0];
+        }
+
+        $textNumbers = self::numbers($text);
+
+        if (count($textNumbers) > 1) {
+            throw new ParserException(sprintf(
+                'Reichelt: the mail names several order numbers (%s) and none in the subject; which one is the order cannot be told, so none is filed.',
+                implode(', ', array_map(static fn (string $number): string => 'I-' . $number, $textNumbers))
+            ));
+        }
+
+        return $textNumbers === [] ? null : 'I-' . $textNumbers[0];
+    }
+
+    /** @return list<string> the distinct I-numbers (digits only) a text names, in order of appearance */
+    private static function numbers(string $text): array
+    {
+        if (preg_match_all(self::NUMBER, $text, $matches, PREG_SET_ORDER) === 0) {
+            return [];
+        }
+
+        $numbers = [];
+
+        foreach ($matches as $match) {
+            $numbers[] = (string) current(array_filter(array_slice($match, 1), static fn (string $group): bool => $group !== ''));
+        }
+
+        return array_values(array_unique($numbers));
     }
 
 }

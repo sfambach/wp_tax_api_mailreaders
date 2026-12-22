@@ -5,6 +5,7 @@ namespace TaxApiMailReaders\Tests\Core\Reichelt;
 use PHPUnit\Framework\TestCase;
 use TaxApiMailReaders\Core\Reichelt\ReicheltMailParser;
 use Taxmod\Core\Import\Mail\MimeParser;
+use Taxmod\Core\Import\Mail\ParserException;
 
 /**
  * Each expectation is what the Python importer (legacy/ in Taxmod Mail) read from the same synthetic mail.
@@ -37,6 +38,29 @@ final class ReicheltMailParserTest extends TestCase
         $order = self::read('r2');
 
         self::assertSame(['shipped', 'I-123456', ['00340434610895']], [$order['kind'], $order['order_number'], $order['tracking']]);
+    }
+
+    /** ⚠️ *A mail that names a second order's number must not file the order under a guessed one (I-912693 / I-915448).* */
+    public function testSeveralNumbersWithoutOneInTheSubjectAreNotGuessed(): void
+    {
+        $this->expectException(ParserException::class);
+        $this->expectExceptionMessage('I-222222, I-111111');
+
+        self::read('r3');
+    }
+
+    public function testTheSubjectNumberWinsOverAnotherOrderNamedInTheText(): void
+    {
+        $order = self::read('r4');
+
+        self::assertSame(['I-222222', 'ordered', 1], [$order['order_number'], $order['kind'], count($order['lines'])]);
+    }
+
+    public function testTheSameNumberNamedTwiceIsOneOrder(): void
+    {
+        $order = self::read('r5');
+
+        self::assertSame(['shipped', 'I-222222', ['00340434610895']], [$order['kind'], $order['order_number'], $order['tracking']]);
     }
 
     public function testItNamesWhatItReads(): void
