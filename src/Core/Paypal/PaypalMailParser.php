@@ -225,7 +225,7 @@ final class PaypalMailParser extends ShopMailParser
                     break;
                 }
 
-                $items->add($lines[$k], (float) str_replace(',', '.', $lines[$k + 2]), $price, null);
+                $items->add($lines[$k], Text::number($lines[$k + 2]), $price, null);
             }
 
             return $items;
